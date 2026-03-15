@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>University Events Portal</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        /* Hide scrollbar when modal is open */
+        body.modal-open {
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-slate-50 font-sans text-slate-900">
+
+    <!-- Navigation -->
+    <nav class="bg-indigo-900 text-white shadow-md sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center gap-2 cursor-pointer">
+                    <i data-lucide="graduation-cap" class="text-indigo-300 w-7 h-7"></i>
+                    <span class="font-bold text-xl tracking-tight">UniEvents</span>
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <a href="#" onclick="switchView('home')" class="text-white hover:text-indigo-200 transition px-3 py-2 text-sm font-medium" id="nav-home">Home</a>
+                    <a href="#" onclick="switchView('calendar')" class="text-indigo-200 hover:text-white transition px-3 py-2 text-sm font-medium" id="nav-calendar">Calendar</a>
+                    <a href="#" onclick="switchView('organizations')" class="text-indigo-200 hover:text-white transition px-3 py-2 text-sm font-medium" id="nav-organizations">Organizations</a>
+                </div>
+                <div>
+                    <button onclick="openSubmitModal()" class="bg-indigo-600 hover:bg-indigo-500 px-4 py-2 rounded-lg text-sm font-semibold transition shadow-sm">
+                        Submit Event
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <div id="heroSection" class="bg-indigo-800 py-16 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+        <!-- Abstract Background shapes -->
+        <div class="absolute top-0 left-0 w-full h-full overflow-hidden z-0 opacity-10 pointer-events-none">
+            <div class="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-white"></div>
+            <div class="absolute bottom-[-10%] right-[-5%] w-[500px] h-[500px] rounded-full bg-indigo-400"></div>
+        </div>
+
+        <div class="max-w-3xl mx-auto text-center relative z-10">
+            <h1 class="text-4xl sm:text-5xl font-extrabold text-white mb-6">
+                Discover Campus Life
+            </h1>
+            <p class="text-lg sm:text-xl text-indigo-200 mb-8">
+                From guest lectures to thrilling sports matches, find out what's happening around the university this week.
+            </p>
+            
+            <!-- Search Bar -->
+            <div class="relative max-w-2xl mx-auto">
+                <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                    <i data-lucide="search" class="h-5 w-5 text-gray-400"></i>
+                </div>
+                <input
+                    type="text"
+                    id="searchInput"
+                    class="block w-full pl-11 pr-4 py-4 border-transparent rounded-xl focus:ring-2 focus:ring-indigo-300 focus:border-transparent bg-white shadow-lg text-gray-900 text-lg outline-none"
+                    placeholder="Search for events, clubs, or topics..."
+                />
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main id="homeView" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        
+        <!-- Filters -->
+        <div class="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
+            <div class="flex items-center gap-2 text-slate-600 font-medium">
+                <i data-lucide="filter" class="w-5 h-5"></i>
+                <span>Filter by Category:</span>
+            </div>
+            <div class="flex flex-wrap gap-2 justify-center" id="filterContainer">
+                <!-- Filter buttons will be injected here -->
+            </div>
+        </div>
+
+        <!-- Results Info -->
+        <div class="mb-6 text-slate-500" id="resultsInfo">
+            <!-- Results text will be injected here -->
+        </div>
+
+        <!-- Event Grid -->
+        <div id="eventsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <!-- Events will be injected here -->
+        </div>
+
+        <!-- Empty State (Hidden by default) -->
+        <div id="emptyState" class="hidden text-center py-24 bg-white rounded-2xl border border-slate-100 border-dashed">
+            <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-slate-100 mb-4">
+                <i data-lucide="search" class="h-8 w-8 text-slate-400"></i>
+            </div>
+            <h3 class="text-lg font-semibold text-slate-900 mb-1">No events found</h3>
+            <p class="text-slate-500">We couldn't find any events matching your current filters.</p>
+            <button 
+                onclick="clearFilters()"
+                class="mt-4 text-indigo-600 font-medium hover:text-indigo-800"
+            >
+                Clear filters
+            </button>
+        </div>
+    </main>
+
+    <!-- Calendar View (Hidden by default) -->
+    <main id="calendarView" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div class="mb-8">
+            <h2 class="text-3xl font-bold text-slate-900 mb-2">UMass Academic Calendar</h2>
+            <p class="text-slate-600">Important dates and deadlines for the upcoming academic year.</p>
+        </div>
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-slate-50 border-b border-slate-200">
+                        <th class="py-4 px-6 font-semibold text-slate-900">Date</th>
+                        <th class="py-4 px-6 font-semibold text-slate-900">Event</th>
+                    </tr>
+                </thead>
+                <tbody id="calendarTableBody" class="divide-y divide-slate-100">
+                    <!-- Calendar rows injected here -->
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <!-- Organizations View (Hidden by default) -->
+    <main id="organizationsView" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div class="mb-8">
+            <h2 class="text-3xl font-bold text-slate-900 mb-2">Student Organizations</h2>
+            <p class="text-slate-600">Discover and join active clubs and groups on campus.</p>
+        </div>
+        <div id="organizationsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Organization cards injected here -->
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 py-12 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-4 gap-8">
+            <div class="col-span-1 md:col-span-2">
+                <div class="flex items-center gap-2 mb-4">
+                    <i data-lucide="graduation-cap" class="text-indigo-400 w-6 h-6"></i>
+                    <span class="font-bold text-xl text-white tracking-tight">UniEvents</span>
+                </div>
+                <p class="text-sm max-w-sm">
+                    The official hub for discovering and managing campus activities, bringing the student community together one event at a time.
+                </p>
+            </div>
+            <div>
+                <h4 class="text-white font-semibold mb-4">Quick Links</h4>
+                <ul class="space-y-2 text-sm">
+                    <li><a href="#" onclick="openSubmitModal(); return false;" class="hover:text-white transition">Submit an Event</a></li>
+                    <li><a href="#" onclick="switchView('calendar'); window.scrollTo(0,0); return false;" class="hover:text-white transition">Academic Calendar</a></li>
+                    <li><a href="#" onclick="switchView('organizations'); window.scrollTo(0,0); return false;" class="hover:text-white transition">Student Organizations</a></li>
+                    <li><a href="https://www.umass.edu/map/" target="_blank" rel="noopener noreferrer" class="hover:text-white transition">Campus Map</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="text-white font-semibold mb-4">Support</h4>
+                <ul class="space-y-2 text-sm">
+                    <li><a href="https://www.umass.edu/it/support" target="_blank" rel="noopener noreferrer" class="hover:text-white transition">Help Center</a></li>
+                    <li><a href="https://www.umass.edu/accessibility/" target="_blank" rel="noopener noreferrer" class="hover:text-white transition">Accessibility</a></li>
+                    <li><a href="https://www.umass.edu/privacy" target="_blank" rel="noopener noreferrer" class="hover:text-white transition">Privacy Policy</a></li>
+                    <li><a href="https://www.umass.edu/contacts" target="_blank" rel="noopener noreferrer" class="hover:text-white transition">Contact Us</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12 pt-8 border-t border-slate-800 text-sm text-center" id="copyrightYear">
+            <!-- Year injected by JS -->
+        </div>
+    </footer>
+
+    <!-- Event Details Modal (Hidden by default) -->
+    <div id="eventModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6">
+        <!-- Backdrop -->
+        <div 
+            class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity cursor-pointer"
+            onclick="closeModal()"
+        ></div>
+        
+        <!-- Modal Content -->
+        <div class="relative bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto flex flex-col transform transition-all cursor-default z-10">
+            
+            <!-- Close Button -->
+            <button 
+                onclick="closeModal()"
+                class="absolute top-4 right-4 z-20 bg-black/20 hover:bg-black/40 text-white rounded-full p-2 backdrop-blur-md transition"
+            >
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <!-- Modal Image -->
+            <div class="h-64 sm:h-80 w-full relative">
+                <img id="modalImage" src="" alt="" class="w-full h-full object-cover"/>
+                <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
+                <div class="absolute bottom-6 left-6 right-6">
+                    <span id="modalCategoryBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-3">
+                        <i id="modalCategoryIcon" data-lucide="users" class="w-4 h-4"></i>
+                        <span id="modalCategoryText"></span>
+                    </span>
+                    <h2 id="modalTitle" class="text-3xl font-extrabold text-white leading-tight"></h2>
+                </div>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-6 sm:p-8">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    
+                    <!-- Left Column: Description -->
+                    <div class="md:col-span-2 space-y-6">
+                        <div>
+                            <h4 class="text-lg font-bold text-slate-900 mb-2">About this event</h4>
+                            <p id="modalDescription" class="text-slate-600 leading-relaxed"></p>
+                        </div>
+                        
+                        <div>
+                            <h4 class="text-lg font-bold text-slate-900 mb-2">Organizer</h4>
+                            <div class="flex items-center gap-3 bg-slate-50 p-4 rounded-xl border border-slate-100">
+                                <div id="modalOrganizerInitials" class="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-700 font-bold">
+                                </div>
+                                <div>
+                                    <div id="modalOrganizerName" class="font-semibold text-slate-900"></div>
+                                    <div class="text-sm text-slate-500">Official University Group</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Details Card -->
+                    <div class="bg-slate-50 rounded-xl p-6 border border-slate-100 h-fit space-y-6">
+                        <div class="space-y-4">
+                            <div class="flex items-start gap-3">
+                                <div class="bg-white p-2 rounded-lg shadow-sm border border-slate-100 text-indigo-600">
+                                    <i data-lucide="calendar" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <div class="text-sm font-semibold text-slate-900">Date</div>
+                                    <div id="modalDate" class="text-sm text-slate-600"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start gap-3">
+                                <div class="bg-white p-2 rounded-lg shadow-sm border border-slate-100 text-indigo-600">
+                                    <i data-lucide="clock" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <div class="text-sm font-semibold text-slate-900">Time</div>
+                                    <div id="modalTime" class="text-sm text-slate-600"></div>
+                                </div>
+                            </div>
+
+                            <div class="flex items-start gap-3">
+                                <div class="bg-white p-2 rounded-lg shadow-sm border border-slate-100 text-indigo-600">
+                                    <i data-lucide="map-pin" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <div class="text-sm font-semibold text-slate-900">Location</div>
+                                    <div id="modalLocation" class="text-sm text-slate-600"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pt-6 border-t border-slate-200">
+                            <button class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-4 rounded-xl transition shadow-md hover:shadow-lg flex justify-center items-center gap-2">
+                                RSVP Now
+                                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                            </button>
+                            <p id="modalAttendees" class="text-center text-xs text-slate-500 mt-3"></p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Submit Event Modal (Hidden by default) -->
+    <div id="submitModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6">
+        <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity cursor-pointer" onclick="closeSubmitModal()"></div>
+        <div class="relative bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto flex flex-col transform transition-all z-10 p-6 sm:p-8">
+            <button onclick="closeSubmitModal()" class="absolute top-4 right-4 z-20 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-full p-2 transition">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <h2 class="text-2xl font-bold text-slate-900 mb-6">Submit a New Event</h2>
+            <form id="submitEventForm" onsubmit="handleEventSubmit(event)" class="space-y-5">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Event Title</label>
+                    <input type="text" id="formTitle" required class="w-full px-4 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="e.g. Guest Lecture: AI Ethics">
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Date</label>
+                        <input type="date" id="formDate" required class="w-full px-4 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Time</label>
+                        <input type="text" id="formTime" required class="w-full px-4 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="e.g. 2:00 PM - 4:00 PM">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Location</label>
+                    <input type="text" id="formLocation" required class="w-full px-4 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="e.g. Science Center, Room 101">
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Category</label>
+                        <select id="formCategory" required class="w-full px-4 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none bg-white">
+                            <option value="">Select a category</option>
+                            <option value="Academic">Academic</option>
+                            <option value="Sports">Sports</option>
+                            <option value="Social">Social</option>
+                            <option value="Arts">Arts</option>
+                            <option value="Professional">Professional</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Organizer</label>
+                        <input type="text" id="formOrganizer" required class="w-full px-4 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="e.g. Computer Science Club">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Description</label>
+                    <textarea id="formDescription" required rows="4" class="w-full px-4 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Provide details about the event..."></textarea>
+                </div>
+                <div class="pt-4 flex justify-end gap-3 border-t border-slate-100">
+                    <button type="button" onclick="closeSubmitModal()" class="px-5 py-2 rounded-xl text-slate-600 hover:bg-slate-100 font-medium transition">Cancel</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-medium transition shadow-md">Submit Event</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Application Logic -->
+    <script>
+        // --- Mock Data ---
+        const MOCK_EVENTS = [
+            {
+                id: 1,
+                title: "The Future of Artificial Intelligence",
+                date: "2026-03-20",
+                displayDate: "March 20, 2026",
+                time: "2:00 PM - 4:00 PM",
+                location: "Science Center, Auditorium A",
+                category: "Academic",
+                image: "https://images.unsplash.com/photo-1485827404703-89b55fcc595e?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                description: "Join Dr. Alan Turing for an in-depth lecture on the recent advancements in large language models and their ethical implications in modern society. A Q&A session will follow the lecture.",
+                attendees: 145,
+                organizer: "Computer Science Department"
+            },
+            {
+                id: 2,
+                title: "Spring Championship Basketball Game",
+                date: "2026-03-22",
+                displayDate: "March 22, 2026",
+                time: "7:00 PM - 9:30 PM",
+                location: "University Main Arena",
+                category: "Sports",
+                image: "https://images.unsplash.com/photo-1546519638-68e109498ffc?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                description: "Cheer on the University Wildcats as they face off against our regional rivals in the Spring Championship Finals! Students get in free with a valid ID.",
+                attendees: 850,
+                organizer: "University Athletics"
+            },
+            {
+                id: 3,
+                title: "Global Food & Culture Festival",
+                date: "2026-03-25",
+                displayDate: "March 25, 2026",
+                time: "11:00 AM - 4:00 PM",
+                location: "Campus Quad",
+                category: "Social",
+                image: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                description: "Experience food, music, and art from over 40 different cultures represented by our international student organizations. Tickets for food tastings are $5.",
+                attendees: 420,
+                organizer: "International Student Union"
+            },
+            {
+                id: 4,
+                title: "Annual Tech Hackathon 2026",
+                date: "2026-04-02",
+                displayDate: "April 2 - 4, 2026",
+                time: "Starts at 6:00 PM",
+                location: "Engineering Library",
+                category: "Academic",
+                image: "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                description: "A 48-hour coding marathon where students collaborate to build innovative software and hardware solutions. Free food, swag, and prizes for the winning teams!",
+                attendees: 300,
+                organizer: "Tech Innovation Club"
+            },
+            {
+                id: 5,
+                title: "Spring Theater: 'A Midsummer Night'",
+                date: "2026-04-10",
+                displayDate: "April 10, 2026",
+                time: "8:00 PM - 10:30 PM",
+                location: "Fine Arts Center",
+                category: "Arts",
+                image: "https://images.unsplash.com/photo-1507676184212-d0330a15233c?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                description: "The Drama Club presents a modern reimagining of Shakespeare's classic comedy. Come support your fellow students in this stunning visual production.",
+                attendees: 210,
+                organizer: "School of Performing Arts"
+            },
+            {
+                id: 6,
+                title: "Career Fair & Networking Mixer",
+                date: "2026-04-15",
+                displayDate: "April 15, 2026",
+                time: "10:00 AM - 3:00 PM",
+                location: "Student Union Ballroom",
+                category: "Professional",
+                image: "https://images.unsplash.com/photo-1515169067868-5387ec356754?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                description: "Connect with over 100 employers looking for interns and full-time hires. Bring copies of your resume and dress in business professional attire.",
+                attendees: 600,
+                organizer: "Career Services"
+            }
+        ];
+
+        const CATEGORIES = ["All", "Academic", "Sports", "Social", "Arts", "Professional"];
+
+        // --- New Mock Data for Calendar & Organizations ---
+        const MOCK_CALENDAR = [
+            { date: "February 2, 2026", event: "Spring Semester Begins - First Day of Classes" },
+            { date: "February 16, 2026", event: "Presidents' Day - Holiday (No Classes)" },
+            { date: "March 15 - March 22, 2026", event: "Spring Break" },
+            { date: "April 20, 2026", event: "Patriots' Day - Holiday (No Classes)" },
+            { date: "May 13, 2026", event: "Last Day of Classes" },
+            { date: "May 15 - May 22, 2026", event: "Final Examinations" },
+            { date: "May 24, 2026", event: "Undergraduate Commencement" }
+        ];
+
+        const MOCK_ORGANIZATIONS = [
+            { name: "UMass Outing Club", category: "Social", members: 450, desc: "The largest student-run outdoor club dedicated to hiking, backpacking, and climbing in the Pioneer Valley." },
+            { name: "HackUMass", category: "Academic", members: 200, desc: "Organizers of the annual premier student-run hackathon bringing together creators and engineers." },
+            { name: "Student Government Association", category: "Professional", members: 120, desc: "The official undergraduate student government advocating for student rights and funding." },
+            { name: "UMass Theater Guild", category: "Arts", members: 85, desc: "Producing multiple entirely student-directed, designed, and performed shows each semester." },
+            { name: "Intramural Sports Council", category: "Sports", members: 300, desc: "Managing and organizing casual and competitive intramural sports leagues on campus." },
+            { name: "International Student Union", category: "Social", members: 500, desc: "Fostering a welcoming community and hosting cultural events for international students." }
+        ];
+
+        // --- State ---
+        let searchQuery = "";
+        let selectedCategory = "All";
+
+        // --- Helpers ---
+        function getCategoryIconName(category) {
+            switch (category) {
+                case 'Academic': return 'graduation-cap';
+                case 'Sports': return 'trophy';
+                case 'Arts': return 'music';
+                case 'Social': return 'coffee';
+                default: return 'users';
+            }
+        }
+
+        function getCategoryColorClass(category) {
+            switch (category) {
+                case 'Academic': return 'bg-blue-100 text-blue-800';
+                case 'Sports': return 'bg-orange-100 text-orange-800';
+                case 'Arts': return 'bg-purple-100 text-purple-800';
+                case 'Social': return 'bg-green-100 text-green-800';
+                case 'Professional': return 'bg-slate-100 text-slate-800';
+                default: return 'bg-gray-100 text-gray-800';
+            }
+        }
+
+        // --- DOM Elements ---
+        const searchInput = document.getElementById('searchInput');
+        const filterContainer = document.getElementById('filterContainer');
+        const resultsInfo = document.getElementById('resultsInfo');
+        const eventsGrid = document.getElementById('eventsGrid');
+        const emptyState = document.getElementById('emptyState');
+        const eventModal = document.getElementById('eventModal');
+
+        // --- New DOM Elements ---
+        const homeView = document.getElementById('homeView');
+        const heroSection = document.getElementById('heroSection');
+        const calendarView = document.getElementById('calendarView');
+        const organizationsView = document.getElementById('organizationsView');
+        const submitModal = document.getElementById('submitModal');
+
+        // --- Render Functions ---
+        function renderFilters() {
+            filterContainer.innerHTML = CATEGORIES.map(category => `
+                <button
+                    onclick="setCategory('${category}')"
+                    class="px-4 py-2 rounded-full text-sm font-medium transition-all ${
+                        selectedCategory === category 
+                        ? 'bg-indigo-600 text-white shadow-md' 
+                        : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
+                    }"
+                >
+                    ${category}
+                </button>
+            `).join('');
+        }
+
+        function renderEvents() {
+            const filteredEvents = MOCK_EVENTS.filter(event => {
+                const searchLower = searchQuery.toLowerCase();
+                const matchesSearch = event.title.toLowerCase().includes(searchLower) || 
+                                      event.description.toLowerCase().includes(searchLower) ||
+                                      event.category.toLowerCase().includes(searchLower);
+                const matchesCategory = selectedCategory === "All" || event.category === selectedCategory;
+                return matchesSearch && matchesCategory;
+            });
+
+            // Update Results Info text
+            let resultsHTML = `Showing ${filteredEvents.length} ${filteredEvents.length === 1 ? 'event' : 'events'}`;
+            if (selectedCategory !== "All") {
+                resultsHTML += ` in <strong>${selectedCategory}</strong>`;
+            }
+            resultsInfo.innerHTML = resultsHTML;
+
+            // Toggle Grid vs Empty State
+            if (filteredEvents.length > 0) {
+                eventsGrid.classList.remove('hidden');
+                emptyState.classList.add('hidden');
+                
+                eventsGrid.innerHTML = filteredEvents.map(event => `
+                    <div 
+                        class="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-shadow duration-300 border border-slate-100 flex flex-col cursor-pointer group"
+                        onclick="openModal(${event.id})"
+                    >
+                        <div class="h-48 overflow-hidden relative">
+                            <img 
+                                src="${event.image}" 
+                                alt="${event.title}" 
+                                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                            />
+                            <div class="absolute top-4 left-4">
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${getCategoryColorClass(event.category)} backdrop-blur-md bg-opacity-90">
+                                    <i data-lucide="${getCategoryIconName(event.category)}" class="w-4 h-4"></i>
+                                    ${event.category}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="p-6 flex flex-col flex-grow">
+                            <h3 class="text-xl font-bold text-slate-900 mb-3 line-clamp-2 group-hover:text-indigo-600 transition-colors">
+                                ${event.title}
+                            </h3>
+                            
+                            <div class="space-y-2 mb-4 flex-grow">
+                                <div class="flex items-start text-slate-600 text-sm">
+                                    <i data-lucide="calendar" class="w-4 h-4 mr-2 mt-0.5 flex-shrink-0 text-indigo-500"></i>
+                                    <span>${event.displayDate}</span>
+                                </div>
+                                <div class="flex items-start text-slate-600 text-sm">
+                                    <i data-lucide="clock" class="w-4 h-4 mr-2 mt-0.5 flex-shrink-0 text-indigo-500"></i>
+                                    <span>${event.time}</span>
+                                </div>
+                                <div class="flex items-start text-slate-600 text-sm">
+                                    <i data-lucide="map-pin" class="w-4 h-4 mr-2 mt-0.5 flex-shrink-0 text-indigo-500"></i>
+                                    <span class="line-clamp-1">${event.location}</span>
+                                </div>
+                            </div>
+                            
+                            <div class="pt-4 border-t border-slate-100 flex items-center justify-between mt-auto">
+                                <div class="flex items-center text-xs text-slate-500 font-medium">
+                                    <i data-lucide="users" class="w-3.5 h-3.5 mr-1.5"></i>
+                                    ${event.attendees} attending
+                                </div>
+                                <button class="text-indigo-600 text-sm font-semibold flex items-center hover:text-indigo-800 transition">
+                                    View Details
+                                    <i data-lucide="chevron-right" class="w-4 h-4 ml-1"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            } else {
+                eventsGrid.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+            }
+
+            // Re-initialize icons for newly injected HTML
+            lucide.createIcons();
+        }
+
+        function renderCalendar() {
+            const tbody = document.getElementById('calendarTableBody');
+            tbody.innerHTML = MOCK_CALENDAR.map(item => `
+                <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="py-4 px-6 text-slate-700 whitespace-nowrap font-medium border-b border-slate-100">${item.date}</td>
+                    <td class="py-4 px-6 text-slate-600 border-b border-slate-100">${item.event}</td>
+                </tr>
+            `).join('');
+        }
+
+        function renderOrganizations() {
+            const grid = document.getElementById('organizationsGrid');
+            grid.innerHTML = MOCK_ORGANIZATIONS.map(org => `
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 hover:shadow-md transition">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="w-12 h-12 bg-indigo-100 text-indigo-700 rounded-xl flex items-center justify-center font-bold text-xl">
+                            ${org.name.charAt(0)}
+                        </div>
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${getCategoryColorClass(org.category)}">
+                            ${org.category}
+                        </span>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-900 mb-2">${org.name}</h3>
+                    <p class="text-slate-600 text-sm mb-4 line-clamp-3">${org.desc}</p>
+                    <div class="flex items-center text-xs text-slate-500 font-medium pt-4 border-t border-slate-100">
+                        <i data-lucide="users" class="w-4 h-4 mr-1.5"></i>
+                        ${org.members} active members
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // --- Actions ---
+        function switchView(view) {
+            // Hide all views
+            homeView.classList.add('hidden');
+            heroSection.classList.add('hidden');
+            calendarView.classList.add('hidden');
+            organizationsView.classList.add('hidden');
+            
+            // Reset Nav Links
+            document.getElementById('nav-home').className = "text-indigo-200 hover:text-white transition px-3 py-2 text-sm font-medium";
+            document.getElementById('nav-calendar').className = "text-indigo-200 hover:text-white transition px-3 py-2 text-sm font-medium";
+            document.getElementById('nav-organizations').className = "text-indigo-200 hover:text-white transition px-3 py-2 text-sm font-medium";
+
+            // Show selected view
+            if (view === 'home') {
+                homeView.classList.remove('hidden');
+                heroSection.classList.remove('hidden');
+                document.getElementById('nav-home').className = "text-white hover:text-indigo-200 transition px-3 py-2 text-sm font-medium";
+            } else if (view === 'calendar') {
+                calendarView.classList.remove('hidden');
+                document.getElementById('nav-calendar').className = "text-white hover:text-indigo-200 transition px-3 py-2 text-sm font-medium";
+            } else if (view === 'organizations') {
+                organizationsView.classList.remove('hidden');
+                document.getElementById('nav-organizations').className = "text-white hover:text-indigo-200 transition px-3 py-2 text-sm font-medium";
+            }
+        }
+
+        function openSubmitModal() {
+            submitModal.classList.remove('hidden');
+            document.body.classList.add('modal-open');
+        }
+
+        function closeSubmitModal() {
+            submitModal.classList.add('hidden');
+            document.body.classList.remove('modal-open');
+            document.getElementById('submitEventForm').reset();
+        }
+
+        async function handleEventSubmit(e) {
+            e.preventDefault();
+            
+            // Build the payload from the form inputs
+            const newEvent = {
+                title: document.getElementById('formTitle').value,
+                date: document.getElementById('formDate').value,
+                time: document.getElementById('formTime').value,
+                location: document.getElementById('formLocation').value,
+                category: document.getElementById('formCategory').value,
+                organizer: document.getElementById('formOrganizer').value,
+                description: document.getElementById('formDescription').value
+            };
+
+            // Simulated fetch call to our Java Backend (EventController.java)
+            /*
+            try {
+                const response = await fetch('/api/events', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(newEvent)
+                });
+                if (!response.ok) throw new Error("Network response was not ok");
+                alert("Success! Your event has been submitted.");
+            } catch (error) {
+                console.error("Error submitting event:", error);
+            }
+            */
+
+            // Displaying simulated success for the UI prototype
+            console.log("Submitting payload to backend:", newEvent);
+            alert("Success! Your event has been submitted to the backend and is pending approval.");
+            closeSubmitModal();
+        }
+
+        function setCategory(category) {
+            selectedCategory = category;
+            renderFilters();
+            renderEvents();
+        }
+
+        function clearFilters() {
+            searchQuery = "";
+            searchInput.value = "";
+            selectedCategory = "All";
+            renderFilters();
+            renderEvents();
+        }
+
+        function openModal(eventId) {
+            const event = MOCK_EVENTS.find(e => e.id === eventId);
+            if (!event) return;
+
+            // Populate Modal Data
+            document.getElementById('modalImage').src = event.image;
+            document.getElementById('modalImage').alt = event.title;
+            
+            const badge = document.getElementById('modalCategoryBadge');
+            badge.className = `inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-3 ${getCategoryColorClass(event.category)}`;
+            
+            document.getElementById('modalCategoryIcon').setAttribute('data-lucide', getCategoryIconName(event.category));
+            document.getElementById('modalCategoryText').innerText = event.category;
+            
+            document.getElementById('modalTitle').innerText = event.title;
+            document.getElementById('modalDescription').innerText = event.description;
+            document.getElementById('modalOrganizerInitials').innerText = event.organizer.charAt(0);
+            document.getElementById('modalOrganizerName').innerText = event.organizer;
+            document.getElementById('modalDate').innerText = event.displayDate;
+            document.getElementById('modalTime').innerText = event.time;
+            document.getElementById('modalLocation').innerText = event.location;
+            document.getElementById('modalAttendees').innerText = `${event.attendees} students already registered`;
+
+            // Show Modal and prevent body scroll
+            eventModal.classList.remove('hidden');
+            document.body.classList.add('modal-open');
+            
+            // Re-render icons for modal updates (specifically the category icon)
+            lucide.createIcons();
+        }
+
+        function closeModal() {
+            eventModal.classList.add('hidden');
+            document.body.classList.remove('modal-open');
+        }
+
+        // --- Event Listeners ---
+        searchInput.addEventListener('input', (e) => {
+            searchQuery = e.target.value;
+            renderEvents();
+        });
+
+        // Close modal on Escape key press
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                if (!eventModal.classList.contains('hidden')) closeModal();
+                if (!submitModal.classList.contains('hidden')) closeSubmitModal();
+            }
+        });
+
+        // Set Copyright Year
+        document.getElementById('copyrightYear').innerHTML = `&copy; ${new Date().getFullYear()} University Events Portal. All rights reserved.`;
+
+        // --- Initialization ---
+        renderFilters();
+        renderEvents();
+        renderCalendar();
+        renderOrganizations();
+        lucide.createIcons(); // Initial icon rendering for static HTML
+    </script>
+</body>
+</html>
